@@ -1,0 +1,2 @@
+-r requirements.txt
+bcrypt>=4.0.0   # only for the legacy auth/ package and its tests
