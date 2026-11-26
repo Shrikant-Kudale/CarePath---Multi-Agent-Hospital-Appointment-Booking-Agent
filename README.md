@@ -88,7 +88,7 @@ Dates, filtering, ranking and booking run as deterministic Python. The language 
 ## 🏗️ System Architecture
 
 ```mermaid
-%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','background':'#ffffff','primaryColor':'#e5e7eb','primaryTextColor':'#111827','primaryBorderColor':'#6b7280','lineColor':'#374151','secondaryColor':'#f3f4f6','tertiaryColor':'#f9fafb','clusterBkg':'#f3f4f6','clusterBorder':'#9ca3af','edgeLabelBackground':'#ffffff'}}}%%
 flowchart TB
     UI["🖥️ Browser<br/>Patient portal · Admin console"]
     subgraph V["☁️ Vercel · FastAPI serverless"]
@@ -124,7 +124,7 @@ flowchart TB
 ### End-to-end booking
 
 ```mermaid
-%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','background':'#ffffff','primaryColor':'#e5e7eb','primaryTextColor':'#111827','primaryBorderColor':'#6b7280','lineColor':'#374151','secondaryColor':'#f3f4f6','tertiaryColor':'#f9fafb','clusterBkg':'#f3f4f6','clusterBorder':'#9ca3af','edgeLabelBackground':'#ffffff'}}}%%
 flowchart TD
     S([👤 Patient message]) --> G{"🛡️ Medical advice?"}
     G -- Yes --> R1["Redirect to a clinician"] --> E1([End])
@@ -156,7 +156,7 @@ flowchart TD
 ### Contract Net message sequence
 
 ```mermaid
-%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','background':'#ffffff','primaryColor':'#e5e7eb','primaryTextColor':'#111827','primaryBorderColor':'#6b7280','lineColor':'#374151','actorBkg':'#e5e7eb','actorBorder':'#6b7280','actorTextColor':'#111827','actorLineColor':'#6b7280','signalColor':'#111827','signalTextColor':'#111827','noteBkgColor':'#ffffff','noteTextColor':'#111827','noteBorderColor':'#6b7280','sequenceNumberColor':'#ffffff'}}}%%
 sequenceDiagram
     participant P as 👤 Patient
     participant I as Intent Agent
@@ -167,22 +167,24 @@ sequenceDiagram
     participant DB as MongoDB
     participant N as Notify Agent
 
-    P->>I: "Earliest cardiologist tomorrow after 3 PM"
-    I->>M: intent (cardiology, tomorrow, 15:00)
-    M->>D1: cfp
-    M->>D2: cfp
-    D1-->>M: propose (15:30)
-    D2-->>M: refuse
-    M->>M: score bids
-    M-->>P: Proposal: Dr. X at 15:30
-    P->>B: Approve
-    B->>DB: atomic update (free to booked)
-    DB-->>B: locked
-    B->>DB: read-back verification
-    B-->>M: accept-proposal
-    M-->>D2: reject-proposal
-    B->>N: confirmation
-    N-->>P: SMS to masked number
+    rect rgb(255, 255, 255)
+        P->>I: "Earliest cardiologist tomorrow after 3 PM"
+        I->>M: intent (cardiology, tomorrow, 15:00)
+        M->>D1: cfp
+        M->>D2: cfp
+        D1-->>M: propose (15:30)
+        D2-->>M: refuse
+        M->>M: score bids
+        M-->>P: Proposal: Dr. X at 15:30
+        P->>B: Approve
+        B->>DB: atomic update (free to booked)
+        DB-->>B: locked
+        B->>DB: read-back verification
+        B-->>M: accept-proposal
+        M-->>D2: reject-proposal
+        B->>N: confirmation
+        N-->>P: SMS to masked number
+    end
 ```
 
 ---
