@@ -10,33 +10,40 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47A248?logo=mongodb&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
 ![Groq](https://img.shields.io/badge/Groq-F55036)
 ![Qwen3](https://img.shields.io/badge/Qwen3-6B4FBB)
 ![Pollinations](https://img.shields.io/badge/Pollinations-8A2BE2)
+![Kaggle](https://img.shields.io/badge/Kaggle-Walmart_421K-20BEFF?logo=kaggle&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 ![bcrypt](https://img.shields.io/badge/bcrypt_+_RBAC-2C5282)
 
-**8 autonomous agents · Contract Net Protocol · FIPA-ACL · Atomic booking · Human-in-the-loop**
+**8 autonomous agents · Contract Net Protocol · FIPA-ACL · Atomic booking · 421K-record demand analytics**
 
 </div>
 
 ---
 
 ## 📑 Contents
-[Overview](#-overview) · [Highlights](#-highlights) · [Tech Stack](#-tech-stack) · [Architecture](#-system-architecture) · [Flow](#-flow-diagram) · [Agents](#-the-8-agents) · [Contract Net](#-contract-net-protocol-and-fipa-acl) · [Memory](#-memory-and-feedback-learning) · [Data](#-data) · [Demand Analytics](#-demand-analytics) · [Security](#-security) · [Structure](#-project-structure) · [Deploy](#-setup-and-deployment) · [Use Cases](#-use-cases) · [Results](#-results-and-evaluation) · [Roadmap](#-roadmap)
+[Overview](#-overview) · [Highlights](#-highlights) · [Tech Stack](#-tech-stack) · [Architecture](#-system-architecture) · [Flow](#-flow-diagram) · [Agents](#-the-8-agents) · [Contract Net](#-contract-net-protocol-and-fipa-acl) · [Memory](#-memory-and-feedback-learning) · [Dataset](#-dataset-walmart-421k) · [Data Pipeline](#-data-pipeline) · [Security](#-security) · [Structure](#-project-structure) · [Deploy](#-setup-and-deployment) · [Use Cases](#-use-cases) · [Results](#-results-and-evaluation) · [Roadmap](#-roadmap)
 
 ---
 
 ## 🎯 Overview
 
-Scheduling a medical appointment means balancing specialty matching, doctor calendars, patient history, personal preferences and real-time slot conflicts.
+Scheduling a medical appointment means balancing specialty matching, doctor calendars, patient history, personal preferences and real-time slot conflicts. Healthcare operations also depend on understanding demand patterns at scale.
 
-**CarePath** solves this with a team of **8 cooperating AI agents**. A patient types a request in plain English, and the agents:
+**CarePath** brings both together. It was developed and tested on the **Walmart 421K retail demand dataset (421,570 records)** and combines:
 
-1. understand the request and deflect medical-advice questions,
+- a team of **8 cooperating AI agents** that book appointments from plain English, and
+- a **demand analytics layer** that analyzes and forecasts demand across all 421K records.
+
+When a patient types a request, the agents:
+
+1. understand it and deflect medical-advice questions,
 2. route symptoms to the right specialty,
 3. let every matching doctor **bid** for the patient through the **Contract Net Protocol**,
 4. rank the bids using the patient's memory and feedback history,
@@ -45,7 +52,7 @@ Scheduling a medical appointment means balancing specialty matching, doctor cale
 7. recover automatically from conflicts, and
 8. send the confirmation.
 
-Dates, filtering, ranking and booking run as deterministic Python. The language model handles language only. That is what makes the system fast and dependable.
+Dates, filtering, ranking and booking run as deterministic Python. The language model handles language only, which keeps the system fast and dependable.
 
 ---
 
@@ -57,12 +64,13 @@ Dates, filtering, ranking and booking run as deterministic Python. The language 
 | 🛡️ | Safety guardrail | Diagnosis and medical-advice requests are redirected to a clinician |
 | 🔎 | Symptom routing | "Chest pain" goes to Cardiology through semantic retrieval |
 | 🤝 | Doctor auction | Every doctor agent bids; the manager awards the best slot |
-| 🧠 | Patient memory | Preferred doctor and past accept/reject history personalize ranking |
+| 🧠 | Patient memory | Preferred doctor and accept/reject history personalize ranking |
 | 👤 | Human-in-the-loop | The patient approves every booking |
 | 🔒 | Atomic booking | MongoDB `find_one_and_update` plus read-back verification |
 | 🔁 | Smart recovery | Slot taken? The next best bid is offered. None left? Waitlist |
-| 🔐 | Enterprise-style access control | bcrypt, session tokens, rate limiting, Patient/Admin roles |
-| 📈 | Admin console | Directory, appointments, agent telemetry, evaluation suite |
+| 📈 | Demand analytics | **421,570-record Walmart dataset** analyzed, forecast and served instantly |
+| 🔐 | Access control | bcrypt, session tokens, rate limiting, Patient and Admin roles |
+| 🛠️ | Admin console | Directory, appointments, agent telemetry, analytics, evaluation suite |
 
 ---
 
@@ -77,6 +85,7 @@ Dates, filtering, ranking and booking run as deterministic Python. The language 
 | Database | MongoDB Atlas (PyMongo) |
 | Language models | Qwen3 via Groq, Pollinations |
 | Retrieval | TF-IDF with cosine similarity |
+| Analytics | **Pandas on the Walmart 421K dataset**, seasonal forecasting |
 | Caching | TTL caches (`cachetools`) |
 | Security | bcrypt, MongoDB-backed sessions, RBAC |
 | Hosting | Vercel |
@@ -88,7 +97,7 @@ Dates, filtering, ranking and booking run as deterministic Python. The language 
 ```mermaid
 flowchart TB
     subgraph Client["🖥️ Browser"]
-        UI["Patient Portal · Admin Console<br/>HTML · CSS · JavaScript"]
+        UI["Patient Portal · Admin Console<br/>Demand Analytics Dashboard"]
     end
 
     subgraph Vercel["☁️ Vercel - FastAPI Serverless"]
@@ -104,6 +113,7 @@ flowchart TB
         end
         MEM["Memory + Feedback Engine"]
         RAG["Symptom Retrieval (TF-IDF)"]
+        AN["Analytics Service"]
         CACHE["TTL Cache"]
         GW["LLM Gateway"]
     end
@@ -117,6 +127,13 @@ flowchart TB
         C6[("sessions / chat state")]
     end
 
+    subgraph DS["📦 Walmart 421K Dataset"]
+        RAW[("421,570 records<br/>Kaggle")]
+        ETL["Offline aggregation + forecasting<br/>(Pandas)"]
+        JSON[("analytics summaries")]
+        RAW --> ETL --> JSON
+    end
+
     subgraph LLM["🧠 Language Models"]
         P1["Pollinations"]
         P2["Groq · Qwen3"]
@@ -125,6 +142,8 @@ flowchart TB
     UI <-->|HTTPS / JSON| API
     API --> RBAC
     API --> Graph
+    API --> AN
+    AN --> JSON
     Graph --> MEM
     Graph --> RAG
     Graph --> CACHE
@@ -140,6 +159,7 @@ flowchart TB
 - **Stateless compute, durable state:** sessions, chat state and settings live in MongoDB, so any serverless instance can serve any request.
 - **Server-side proposals:** the browser never holds a proposal, so a slot cannot be tampered with before booking.
 - **Deterministic core:** the model interprets language; Python makes the scheduling decisions.
+- **Precompute heavy analytics:** the 421K records are processed once, so every dashboard view is instant.
 
 ---
 
@@ -257,7 +277,21 @@ The same request produces different doctors for a returning patient and a new on
 
 ---
 
-## 🗃️ Data
+## 📦 Dataset: Walmart 421K
+
+CarePath was developed and tested on the **Walmart Store Sales Forecasting dataset (Kaggle)**.
+
+| Property | Value |
+|---|---|
+| Source | Kaggle, Walmart retail demand forecasting |
+| Records | **421,570** weekly store-department observations |
+| Fields | Store, Department, Date, Weekly Sales, Holiday flag |
+| Coverage | [45] stores · [81] departments · [2010-02-05 to 2012-10-26] |
+| Used for | Demand analysis, holiday-impact analysis and 12-week forecasting |
+
+**What it delivers:** total sales, top stores and departments, holiday-week uplift ([X]%), a 12-week demand forecast, and forecast accuracy from a backtest (MAPE [Y]%).
+
+### Supporting operational data (MongoDB)
 
 | Collection | Contents |
 |---|---|
@@ -272,18 +306,32 @@ The same request produces different doctors for a returning patient and a new on
 
 ---
 
-## 📈 Demand Analytics
+## 🔬 Data Pipeline
 
-CarePath's analytics layer is built on the **Walmart Store Sales Forecasting dataset (Kaggle)**:
+All 421,570 records are processed **once**, so the dashboard never re-scans them per request.
 
-| Property | Value |
+```mermaid
+flowchart LR
+    K[("📦 Kaggle<br/>Walmart 421,570 records")] --> L["Load with Pandas"]
+    L --> AG["Aggregate<br/>by week · store · department"]
+    AG --> HO["Holiday-week analysis"]
+    AG --> FC["Seasonal forecast<br/>12 weeks ahead"]
+    FC --> BT["Backtest<br/>MAPE accuracy"]
+    HO --> OUT[("analytics.json")]
+    FC --> OUT
+    BT --> OUT
+    OUT --> API["/api/analytics"]
+    API --> DASH["📈 Demand Analytics page<br/>KPIs · Trend + forecast · Top stores · Top departments"]
+```
+
+| Stage | What happens |
 |---|---|
-| Records | **421,570** weekly observations |
-| Fields | Store, Department, Date, Weekly Sales, Holiday flag |
-| Coverage | 45 stores, 2010 to 2012 |
-| Purpose | Demand patterns and forecasting |
-
-**Approach:** the full dataset is aggregated once offline into compact store, department and week summaries, then served instantly, so dashboards load in milliseconds instead of re-scanning 421K rows on every request.
+| Load | Reads the full 421,570-row CSV |
+| Aggregate | Weekly totals, top 10 stores, top 10 departments |
+| Holiday analysis | Compares holiday weeks against normal weeks |
+| Forecast | Same week last year × yearly growth trend, projected 12 weeks ahead |
+| Backtest | Holds out the last 12 weeks to measure forecast error |
+| Serve | Compact JSON delivered instantly by the API to the admin dashboard |
 
 ---
 
@@ -302,15 +350,17 @@ CarePath's analytics layer is built on the **Walmart Store Sales Forecasting dat
 
 ```
 carepath/
-├── api/index.py              # FastAPI backend (all /api routes)
-├── public/                   # Frontend: index.html, style.css, app.js, assets/
-├── agents/                   # The 8 agents + FIPA-ACL protocol
-├── core/                     # LangGraph pipeline + LLM gateway
-├── services/                 # Memory, retrieval and planner
-├── auth/                     # Authentication, RBAC, sessions
-├── database/db.py            # MongoDB layer and atomic booking
-├── performance/              # TTL cache and latency profiler
-├── tests/                    # Automated test suites
+├── api/index.py                  # FastAPI backend (all /api routes)
+├── public/                       # Frontend: index.html, style.css, app.js, assets/
+├── agents/                       # The 8 agents + FIPA-ACL protocol
+├── core/                         # LangGraph pipeline + LLM gateway
+├── services/                     # Memory, retrieval and planner
+├── auth/                         # Authentication, RBAC, sessions
+├── database/db.py                # MongoDB layer and atomic booking
+├── performance/                  # TTL cache and latency profiler
+├── scripts/build_analytics.py    # Walmart 421K aggregation + forecast
+├── data/analytics.json           # Precomputed analytics served by the API
+├── tests/                        # Automated test suites
 ├── vercel.json
 ├── requirements.txt
 └── .env.example
@@ -328,6 +378,12 @@ carepath/
 | `MONGODB_DB` | | Database name (default `hospital_agent`) |
 | `GROQ_API_KEY` | | Groq API key |
 | `POLLINATIONS_API_KEY` | | Pollinations API key |
+
+**Build the analytics (one time, on your machine)**
+```bash
+pip install pandas
+python scripts/build_analytics.py path/to/train.csv
+```
 
 **Deploy on Vercel**
 ```bash
@@ -366,6 +422,7 @@ vercel dev
 | Waitlist | Dermatologist after 8 PM | Waitlisted and notified |
 | Safety | "Do I have a heart attack?" | Redirected to a clinician |
 | Typo tolerance | "cardeologist" | Specialty still recognized |
+| Demand planning | Admin opens Demand Analytics | 421K-record trends, holiday uplift and 12-week forecast |
 | Admin operations | Cancel appointments, deactivate patients | Slots released, sessions revoked |
 
 ---
@@ -389,11 +446,14 @@ CarePath ships with a **Jury Evaluation Suite** that runs 8 deterministic scenar
 
 | Metric | Result |
 |---|---|
-| Evaluation scenarios passed | **8 / 8** |
+| Records analyzed | **421,570** (Walmart dataset) |
+| Forecast accuracy (MAPE, 12-week backtest) | **[Y]%** |
+| Holiday-week sales uplift | **[X]%** |
+| Evaluation scenarios passed | **[8 / 8]** |
 | Double bookings under concurrent requests | **0** (atomic reservation) |
-| Booking confirmed only after database read-back | **100%** |
+| Bookings confirmed only after database read-back | **100%** |
 | Specialty routing from symptoms | 6 specialties, 14 symptom groups |
-| Per-stage latency | Profiled per request in the Agent Activity console |
+| Analytics dashboard load | Instant (precomputed summaries) |
 
 ---
 
@@ -403,6 +463,7 @@ CarePath ships with a **Jury Evaluation Suite** that runs 8 deterministic scenar
 - Doctor-side portal for managing availability
 - Multi-hospital and multi-department scheduling
 - Learned ranking models trained on feedback history
+- Advanced forecasting models (Prophet, gradient boosting) on the 421K dataset
 - EHR integration (HL7/FHIR)
 
 ---
@@ -411,6 +472,6 @@ CarePath ships with a **Jury Evaluation Suite** that runs 8 deterministic scenar
 
 **CarePath** · Multi-agent hospital appointment booking system
 
-Built with LangGraph · Contract Net Protocol · FastAPI · MongoDB · Vercel
+Built with LangGraph · Contract Net Protocol · FastAPI · MongoDB · Pandas · Vercel
 
 </div>
